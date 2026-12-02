@@ -2,11 +2,20 @@ services:
   db:
     build: ./db
     container_name: gscores-db
-    ports: ["5432:5432"]
-    volumes: [pgdata:/var/lib/postgresql/data]
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-gscores}
+      POSTGRES_USER: ${POSTGRES_USER:-gscores}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-gscores}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U gscores -d gscores"]
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
+      timeout: 5s
       retries: 10
+
 volumes:
   pgdata:

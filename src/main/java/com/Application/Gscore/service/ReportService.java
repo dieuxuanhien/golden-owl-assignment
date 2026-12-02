@@ -9,6 +9,7 @@ import com.Application.Gscore.dto.Dtos.SubjectLevelReportResponse;
 import com.Application.Gscore.dto.Dtos.SubjectScore;
 import com.Application.Gscore.dto.Dtos.TopStudentResponse;
 import com.Application.Gscore.repository.ScoreReportRepository;
+import com.Application.Gscore.repository.StudentRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -22,20 +23,23 @@ import java.util.Map;
 public class ReportService {
 
     private final ScoreReportRepository reportRepository;
+    private final StudentRepository studentRepository;
 
-    public ReportService(ScoreReportRepository reportRepository) {
+    public ReportService(ScoreReportRepository reportRepository, StudentRepository studentRepository) {
         this.reportRepository = reportRepository;
+        this.studentRepository = studentRepository;
     }
 
     public List<SubjectLevelReportResponse> levelReport() {
         List<SubjectLevelReportResponse> report = new ArrayList<>();
+        long registeredTotal = studentRepository.count();
         for (Map.Entry<Subject, Map<ScoreLevel, Long>> entry : reportRepository.countByLevel().entrySet()) {
             List<LevelCount> levels = entry.getValue().entrySet().stream()
                     .map(e -> new LevelCount(e.getKey().name(), e.getKey().getLabel(), e.getValue()))
                     .toList();
             long total = levels.stream().mapToLong(LevelCount::count).sum();
             report.add(new SubjectLevelReportResponse(
-                    entry.getKey().name(), entry.getKey().getDisplayName(), total, levels));
+                    entry.getKey().name(), entry.getKey().getDisplayName(), total, registeredTotal, levels));
         }
         return report;
     }

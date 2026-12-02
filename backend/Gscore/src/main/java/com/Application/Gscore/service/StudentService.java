@@ -28,6 +28,7 @@ public class StudentService {
         return new StudentScoreResponse(
                 student.getRegistrationNumber(),
                 student.getForeignLanguageCode(),
-                SubjectScore.of(student, Arrays.asList(Subject.values())));
+                SubjectScore.of(student, Arrays.asList(Subject.values()))
+        );
     }
 }

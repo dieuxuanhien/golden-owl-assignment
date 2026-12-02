@@ -22,6 +22,7 @@ public class StudentScoreController {
     public StudentScoreController(StudentService studentService) {
         this.studentService = studentService;
     }
+
     @GetMapping("/{registrationNumber}")
     @Operation(summary = "Get student score by registration number")
     public Dtos.StudentScoreResponse getScores(

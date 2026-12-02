@@ -25,7 +25,7 @@ public class Dtos {
 
 
     public record LevelCount(String level, String label, Long count){}
-    public record SubjectLevelReportResponse(String subject, String subjectName, List<LevelCount> levels){}
+    public record SubjectLevelReportResponse(String subject, String subjectName, long total, List<LevelCount> levels){}
     public record TopStudentResponse(int rank, String registrationNumber, BigDecimal totalScore, List<SubjectScore> scores){}
     public record ApiError(int status, String message) { }
 }

@@ -46,7 +46,7 @@ public class ReportService {
         for (int i = 0; i < students.size(); i++) {
             Student s = students.get(i);
             result.add(new TopStudentResponse(i + 1, s.getRegistrationNumber(), group.totalOf(s),
-                    SubjectScore.of(s, group.getSubjects()) ));
+                    SubjectScore.of(s, group.getSubjects())));
         }
         return result;
     }

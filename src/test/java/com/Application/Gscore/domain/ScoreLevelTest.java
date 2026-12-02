@@ -11,6 +11,7 @@ class ScoreLevelTest {
 
     @ParameterizedTest
     @CsvSource({
+            "10.0, EXCELLENT",
             "8.0, EXCELLENT",
             "7.99, GOOD",
             "6.0, GOOD",

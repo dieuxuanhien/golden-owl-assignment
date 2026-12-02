@@ -3,18 +3,20 @@ package com.Application.Gscore.domain;
 import java.math.BigDecimal;
 
 public enum ScoreLevel {
-    EXCELLENT("[8;10)", BigDecimal.valueOf(8.0), BigDecimal.valueOf(10.0)),
-    GOOD("[6;8)", BigDecimal.valueOf(6.0), BigDecimal.valueOf(8.0)),
-    AVERAGE("[4;6)", BigDecimal.valueOf(4.0), BigDecimal.valueOf(6.0)),
-    POOR("[0;4)", null, BigDecimal.valueOf(4.0));
+    EXCELLENT("[8;10]", BigDecimal.valueOf(8.0), BigDecimal.valueOf(10.0), true),
+    GOOD("[6;8)", BigDecimal.valueOf(6.0), BigDecimal.valueOf(8.0), false),
+    AVERAGE("[4;6)", BigDecimal.valueOf(4.0), BigDecimal.valueOf(6.0), false),
+    POOR("[0;4)", null, BigDecimal.valueOf(4.0), false);
     private final String label;
     private final BigDecimal minInclusive;
-    private final BigDecimal maxExclusive;
+    private final BigDecimal max;
+    private final boolean maxInclusive;
 
-    ScoreLevel(String label, BigDecimal minInclusive, BigDecimal maxExclusive) {
+    ScoreLevel(String label, BigDecimal minInclusive, BigDecimal max, boolean maxInclusive) {
         this.label = label;
         this.minInclusive = minInclusive;
-        this.maxExclusive = maxExclusive;
+        this.max = max;
+        this.maxInclusive = maxInclusive;
     }
 
     public String getLabel() {
@@ -25,13 +27,18 @@ public enum ScoreLevel {
         return minInclusive;
     }
 
-    public BigDecimal getMaxExclusive() {
-        return maxExclusive;
+    public BigDecimal getMax() {
+        return max;
+    }
+
+    public boolean isMaxInclusive() {
+        return maxInclusive;
     }
 
     public boolean matches(BigDecimal score) {
         boolean aboveMin = minInclusive == null || score.compareTo(minInclusive) >= 0;
-        boolean belowMax = maxExclusive == null || score.compareTo(maxExclusive) < 0;
+        boolean belowMax = max == null
+                || (maxInclusive ? score.compareTo(max) <= 0 : score.compareTo(max) < 0);
         return aboveMin && belowMax;
     }
 

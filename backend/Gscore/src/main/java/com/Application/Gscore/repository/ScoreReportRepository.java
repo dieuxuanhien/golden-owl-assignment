@@ -113,8 +113,12 @@ public class ScoreReportRepository {
         if (level.getMinInclusive() != null) {
             bounds.add(criteriaBuilder.greaterThanOrEqualTo(score, level.getMinInclusive()));
         }
-        if (level.getMaxExclusive() != null) {
-            bounds.add(criteriaBuilder.lessThan(score, level.getMaxExclusive()));
+        if (level.getMax() != null) {
+            if (level.isMaxInclusive()) {
+                bounds.add(criteriaBuilder.lessThanOrEqualTo(score, level.getMax()));
+            } else {
+                bounds.add(criteriaBuilder.lessThan(score, level.getMax()));
+            }
         }
 
         return criteriaBuilder.and(bounds.toArray(Predicate[]::new));

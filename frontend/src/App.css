@@ -485,51 +485,37 @@ tbody tr:hover {
   font-size: 0.78rem;
 }
 
-.subject-bar-chart-plot {
-  display: flex;
-  height: 205px;
-  justify-content: space-around;
-  gap: 0.75rem;
-  padding: 0.6rem 0.25rem 0;
-  border-bottom: 1px solid var(--border);
-}
-
-.subject-bar-column {
-  display: grid;
-  width: min(100%, 100px);
-  grid-template-rows: 1.25rem minmax(0, 1fr) 1.5rem;
-  justify-items: center;
-  gap: 0.35rem;
-  color: #617287;
-  font-size: 0.74rem;
-}
-
-.subject-bar-value {
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-
-.subject-bar-track {
-  display: flex;
-  width: min(100%, 58px);
-  height: 100%;
-  align-items: flex-end;
-  overflow: hidden;
-  border-radius: 7px 7px 0 0;
-  background: #f0f3f6;
-}
-
-.subject-bar-fill {
+.subject-bar-plot {
   display: block;
   width: 100%;
-  min-height: 0;
-  border-radius: 6px 6px 0 0;
-  transition: height 250ms ease;
+  height: auto;
+  overflow: visible;
 }
 
-.subject-bar-label {
-  align-self: start;
-  white-space: nowrap;
+.subject-chart-gridline {
+  stroke: #e5ebf1;
+  stroke-dasharray: 4 5;
+  stroke-width: 1;
+}
+
+.subject-chart-axis {
+  stroke: #9aa9b8;
+  stroke-width: 1.25;
+}
+
+.subject-chart-tick,
+.subject-chart-category {
+  fill: #617287;
+  font-family: inherit;
+  font-size: 12px;
+}
+
+.subject-chart-value {
+  fill: #34495e;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
 }
 
 .empty-state {
@@ -680,15 +666,6 @@ tbody tr:hover {
 
   .subject-bar-chart {
     padding-inline: 0.6rem;
-  }
-
-  .subject-bar-chart-plot {
-    gap: 0.2rem;
-    padding-inline: 0;
-  }
-
-  .subject-bar-column {
-    font-size: 0.68rem;
   }
 
   th,

@@ -5,6 +5,21 @@ import { LEVELS } from '../levels'
 
 type ChartType = 'distribution' | 'subject-bars'
 
+const CHART = { left: 72, right: 700, top: 24, bottom: 242 }
+const CHART_HEIGHT = CHART.bottom - CHART.top
+const CHART_WIDTH = CHART.right - CHART.left
+
+function getAxisStep(maxValue: number) {
+  if (maxValue <= 0) return 1
+
+  const rawStep = Math.max(1, maxValue / 4)
+  const magnitude = 10 ** Math.floor(Math.log10(rawStep))
+  const normalizedStep = rawStep / magnitude
+  const niceStep = normalizedStep <= 1 ? 1 : normalizedStep <= 2 ? 2 : normalizedStep <= 5 ? 5 : 10
+
+  return niceStep * magnitude
+}
+
 export default function Reports() {
   const { data, loading, error } = useApi(getSubjectLevelReport, [])
   const [chartType, setChartType] = useState<ChartType>('distribution')
@@ -84,7 +99,15 @@ export default function Reports() {
                     ...level,
                     count: row.levels.find((item) => item.level === level.key)?.count ?? 0,
                   }))
-                  const maxCount = Math.max(...counts.map((level) => level.count), 0)
+                  const highestCount = Math.max(...counts.map((level) => level.count), 0)
+                  const axisStep = getAxisStep(highestCount)
+                  const axisMax = Math.max(axisStep, Math.ceil(highestCount / axisStep) * (axisStep)) + axisStep
+                  const ticks = Array.from(
+                    { length: Math.round(axisMax / axisStep) + 1 },
+                    (_, index) => index * axisStep,
+                  )
+                  const slotWidth = CHART_WIDTH / counts.length
+                  const barWidth = slotWidth * 0.48
 
                   return (
                     <section className="subject-bar-chart" key={row.subject}>
@@ -92,25 +115,88 @@ export default function Reports() {
                         <h4>{row.subjectName}</h4>
                         <span className="muted">{row.total.toLocaleString()}</span>
                       </div>
-                      <div className="subject-bar-chart-plot" role="img"
-                        aria-label={`${row.subjectName}: ${counts.map((level) => `${level.label} ${level.count.toLocaleString()}`).join(', ')}`}>
-                        {counts.map((level) => {
-                          const height = maxCount > 0 ? (level.count / maxCount) * 100 : 0
+                      <svg
+                        className="subject-bar-plot"
+                        viewBox="0 0 720 300"
+                        role="img"
+                        aria-label={`${row.subjectName} score counts. Vertical axis shows number of students. ${counts.map((level) => `${level.label}: ${level.count.toLocaleString()}`).join(', ')}`}
+                      >
+                        {ticks.map((tick) => {
+                          const y = CHART.bottom - (tick / axisMax) * CHART_HEIGHT
 
                           return (
-                            <div className="subject-bar-column" key={level.key}>
-                              <span className="subject-bar-value">{level.count.toLocaleString()}</span>
-                              <div className="subject-bar-track">
-                                <span
-                                  className="subject-bar-fill"
-                                  style={{ height: `${height}%`, backgroundColor: level.color }}
-                                />
-                              </div>
-                              <span className="subject-bar-label">{level.label}</span>
-                            </div>
+                            <g key={tick}>
+                              <line
+                                x1={CHART.left}
+                                y1={y}
+                                x2={CHART.right}
+                                y2={y}
+                                className="subject-chart-gridline"
+                              />
+                              <text
+                                x={CHART.left - 10}
+                                y={y + 4}
+                                textAnchor="end"
+                                className="subject-chart-tick"
+                              >
+                                {tick.toLocaleString()}
+                              </text>
+                            </g>
                           )
                         })}
-                      </div>
+                        <line
+                          x1={CHART.left}
+                          y1={CHART.top}
+                          x2={CHART.left}
+                          y2={CHART.bottom}
+                          className="subject-chart-axis"
+                        />
+                        <line
+                          x1={CHART.left}
+                          y1={CHART.bottom}
+                          x2={CHART.right}
+                          y2={CHART.bottom}
+                          className="subject-chart-axis"
+                        />
+                        {counts.map((level, index) => {
+                          const barHeight = (level.count / axisMax) * CHART_HEIGHT
+                          const x = CHART.left + index * slotWidth + (slotWidth - barWidth) / 2
+                          const y = CHART.bottom - barHeight
+                          const centerX = x + barWidth / 2
+                          const labelY = Math.max(CHART.top + 14, y - 8)
+
+                          return (
+                            <g key={level.key}>
+                              <rect
+                                x={x}
+                                y={y}
+                                width={barWidth}
+                                height={barHeight}
+                                rx="5"
+                                fill={level.color}
+                              >
+                                <title>{`${level.label}: ${level.count.toLocaleString()} students`}</title>
+                              </rect>
+                              <text
+                                x={centerX}
+                                y={labelY}
+                                textAnchor="middle"
+                                className="subject-chart-value"
+                              >
+                                {level.count.toLocaleString()}
+                              </text>
+                              <text
+                                x={centerX}
+                                y={CHART.bottom + 27}
+                                textAnchor="middle"
+                                className="subject-chart-category"
+                              >
+                                {level.label}
+                              </text>
+                            </g>
+                          )
+                        })}
+                      </svg>
                     </section>
                   )
                 })}

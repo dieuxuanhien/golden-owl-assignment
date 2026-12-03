@@ -1,12 +1,11 @@
 services:
   db:
     build: ./db
-    container_name: gscores-db
     restart: unless-stopped
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-gscores}
       POSTGRES_USER: ${POSTGRES_USER:-gscores}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-gscores}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
     ports:
       - "${DB_PORT:-5432}:5432"
     volumes:
@@ -15,7 +14,36 @@ services:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 5s
       timeout: 5s
-      retries: 10
+      retries: 20
+      start_period: 5s
+
+  backend:
+    build:
+      context: ./backend/Gscore
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:postgresql://db:5432/${POSTGRES_DB:-gscores}
+      DB_USER: ${POSTGRES_USER:-gscores}
+      DB_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      PORT: 8080
+      SEED_ENABLED: ${SEED_ENABLED:-true}
+      SEED_FILE: dataset/diem_thi_thpt_2024.csv
+      SEED_BATCH_SIZE: ${SEED_BATCH_SIZE:-5000}
+      CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS:-http://localhost:3000,http://localhost:5173}
+    ports:
+      - "${BACKEND_PORT:-8080}:8080"
+
+  frontend:
+    build:
+      context: ./frontend
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "${FRONTEND_PORT:-3000}:80"
 
 volumes:
   pgdata:
